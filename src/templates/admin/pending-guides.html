@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>승인 대기 가이드 목록</title>
+</head>
+<body>
+<h2>승인 대기 중인 가이드</h2>
+<ul>
+    <li th:each="guide : ${pendingGuides}">
+        <p th:text="${guide.user.name}"></p>
+        <img th:src="@{${guide.idImagePath}}" width="200"/>
+        <form th:action="@{'/admin/approve/' + ${guide.id}}" method="post">
+            <button type="submit">승인하기</button>
+        </form>
+    </li>
+</ul>
+</body>
+</html>
