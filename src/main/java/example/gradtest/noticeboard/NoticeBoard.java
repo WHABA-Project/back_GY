@@ -17,10 +17,11 @@ public class NoticeBoard {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "notice_board_id")   // ✅ FK 매핑을 위해 컬럼명 명시
     private Long noticeBoardId;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", referencedColumnName = "userid")  // ✅ User.userid 참조
     private User user;
 
     @Column
@@ -52,7 +53,8 @@ public class NoticeBoard {
     public NoticeBoard() {
     }
 
-    public NoticeBoard(String title, String detail, String instagramId, int koreanLevel, String region, String travelDate, String finishTravelDate) {
+    public NoticeBoard(String title, String detail, String instagramId, int koreanLevel,
+                       String region, String travelDate, String finishTravelDate) {
         this.title = title;
         this.detail = detail;
         this.instagramId = instagramId;

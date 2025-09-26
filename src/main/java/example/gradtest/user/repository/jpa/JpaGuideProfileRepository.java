@@ -2,64 +2,70 @@ package example.gradtest.user.repository.jpa;
 
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
-import example.gradtest.user.repository.GuideProfileRepository;
 import example.gradtest.user.userprofile.GuideProfile;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Optional;
 import java.util.List;
 
 @Repository
 @Transactional
 @RequiredArgsConstructor
-public abstract class JpaGuideProfileRepository implements GuideProfileRepository {
+public class JpaGuideProfileRepository {
 
     private final EntityManager em;
 
-    @Override
+    /** 직접 persist가 필요할 때만 사용 (대부분은 Spring Data JPA save 사용 권장) */
     public GuideProfile save(GuideProfile guideProfile) {
         em.persist(guideProfile);
         return guideProfile;
     }
 
-    @Override
-    public void changeLanguageLevel(String userId, String languageLevel) {
-        GuideProfile findGuideProfile = em.find(GuideProfile.class, userId);
-        findGuideProfile.setLanguageLevel(languageLevel);
-    }
-
-    @Override
-    public void changeAddress(String userId, String address) {
-        GuideProfile findGuideProfile = em.find(GuideProfile.class, userId);
-        findGuideProfile.setAddress(address);
-    }
-
-    @Override
-    public void changeInstagramId(String userId, String instagramId) {
-        GuideProfile findGuideProfile = em.find(GuideProfile.class, userId);
-        findGuideProfile.setInstagramId(instagramId);
-    }
-
-    @Override
-    public void setStar(String userId, int star) {
-        GuideProfile findGuideProfile = em.find(GuideProfile.class, userId);
-        findGuideProfile.setStar(star);
-    }
-
-    @Override
+    /** userid로 프로필 조회 (PK가 아니라서 JPQL 사용) */
     public GuideProfile findByUserId(String userId) {
-        GuideProfile findGuideProfile = em.find(GuideProfile.class, userId);
-        return findGuideProfile;
+        return em.createQuery(
+                "select g from GuideProfile g where g.user.userid = :userId",
+                GuideProfile.class
+        )
+        .setParameter("userId", userId)
+        .getResultStream()
+        .findFirst()
+        .orElse(null);
     }
 
-    @Override
-    public List<GuideProfile> findAll() {
-        String jpql = "select g from guideProfile";
-        List resultList = em.createQuery(jpql).getResultList();
-        return resultList;
+    public void changeLanguageLevel(String userId, String languageLevel) {
+        GuideProfile profile = findByUserId(userId);
+        if (profile != null) {
+            profile.setLanguageLevel(languageLevel);
+            em.merge(profile);
+        }
     }
 
-    @Override
+    public void changeAddress(String userId, String address) {
+        GuideProfile profile = findByUserId(userId);
+        if (profile != null) {
+            profile.setAddress(address);
+            em.merge(profile);
+        }
+    }
+
+    public void changeInstagramId(String userId, String instagramId) {
+        GuideProfile profile = findByUserId(userId);
+        if (profile != null) {
+            profile.setInstagramId(instagramId);
+            em.merge(profile);
+        }
+    }
+
+    public void setStar(String userId, int star) {
+        GuideProfile profile = findByUserId(userId);
+        if (profile != null) {
+            profile.setStar(star);
+            em.merge(profile);
+        }
+    }
+
     public void changeVerified(String userId, boolean isVerified) {
         GuideProfile profile = findByUserId(userId);
         if (profile != null) {
@@ -67,11 +73,13 @@ public abstract class JpaGuideProfileRepository implements GuideProfileRepositor
             em.merge(profile);
         }
     }
-    @Override
-    public Optional<GuideProfile> findById(Long id) {
-        GuideProfile profile = em.find(GuideProfile.class, id);
-        return Optional.ofNullable(profile);
+
+    public List<GuideProfile> findAll() {
+        return em.createQuery("select g from GuideProfile g", GuideProfile.class)
+                 .getResultList();
     }
 
-
+    public Optional<GuideProfile> findById(Long id) {
+        return Optional.ofNullable(em.find(GuideProfile.class, id));
+    }
 }

@@ -36,7 +36,6 @@ public class UserTravelerSaveForm {
     @NotBlank
     private String gender;
 
-    @NotBlank
-    private LocalDateTime createDate;
+
 
 }

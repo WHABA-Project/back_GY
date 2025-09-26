@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -25,9 +26,9 @@ public class JpaNoticeBoardRepository implements NoticeBoardRepository {
     }
 
     @Override
-    public NoticeBoard findById(Long id) {
+    public Optional<NoticeBoard> findById(Long id) {
         NoticeBoard findNoticeBoard = em.find(NoticeBoard.class, id);
-        return findNoticeBoard;
+        return Optional.ofNullable(findNoticeBoard);
     }
 
     @Override
@@ -65,9 +66,9 @@ public class JpaNoticeBoardRepository implements NoticeBoardRepository {
         StringBuilder jpql = new StringBuilder("SELECT n FROM NoticeBoard n");
         boolean hasCondition = false;
 
-        if (region != null || travelData != null || finishTravelDate != null) {
+        if ((region != null && !"전체".equals(region)) || travelData != null || finishTravelDate != null) {
             jpql.append(" WHERE ");
-            if (region != null) {
+            if (region != null && !"전체".equals(region)) {
                 jpql.append("n.region = :region");
                 hasCondition = true;
             }
@@ -83,17 +84,16 @@ public class JpaNoticeBoardRepository implements NoticeBoardRepository {
         }
 
         if (order != null && !order.isBlank()) {
-            jpql.append(" ORDER BY n.").append(order); // 사용자가 전달한 order 값은 신뢰할 수 있는 값이어야 함!
+            jpql.append(" ORDER BY n.").append(order);
         }
 
         TypedQuery<NoticeBoard> query = em.createQuery(jpql.toString(), NoticeBoard.class);
 
-        if (region != null) query.setParameter("region", region);
+        if (region != null && !"전체".equals(region)) query.setParameter("region", region);
         if (travelData != null) query.setParameter("travelDate", travelData);
         if (finishTravelDate != null) query.setParameter("finishTravelDate", finishTravelDate);
 
         return query.getResultList();
-
     }
 
     @Override

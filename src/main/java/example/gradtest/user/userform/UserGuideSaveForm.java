@@ -4,8 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -37,8 +36,8 @@ public class UserGuideSaveForm {
     private String gender;
 
     @NotBlank
-    private LocalDateTime createDate;
+    private String englishLevel;
 
-    @NotBlank
-    private String EnglishLevel;
+    // ✅ 추가: 영어 증명서 파일
+    private MultipartFile englishCertificate;
 }

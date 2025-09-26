@@ -16,20 +16,20 @@ public class TravelerProfile {
     private Long id;
 
     @OneToOne
-    @JoinColumn(name = "userId")
+    @JoinColumn(name = "user_id", referencedColumnName = "userid")  // ✅ FK 컬럼명 일치
     private User user;
 
     @Column
     private String travelStyle;
 
     @Column
-    private String GuideStyle;
+    private String guideStyle;   // ✅ 소문자 guideStyle (React와 맞춤)
 
     @Column
     private String instagramId;
 
     @Column
-    private int koreanSpeckLevel;
+    private int koreanSpeckLevel;  // ✅ 프론트 그대로 Speck 유지
 
     @Column
     private int koreanListenLevel;
@@ -38,13 +38,13 @@ public class TravelerProfile {
     private int koreanWriteLevel;
 
     @Column
-    private int KoreanLevel;
+    private int koreanLevel;   // ✅ 소문자로 변경
 
     public TravelerProfile() {} // JPA 기본 생성자
 
     public TravelerProfile(String travelStyle, String guideStyle, int koreanSpeckLevel, int koreanListenLevel, int koreanWriteLevel) {
         this.travelStyle = travelStyle;
-        this.GuideStyle = guideStyle;
+        this.guideStyle = guideStyle;
         this.instagramId = "인스타그램 아이디를 작성해주세요";
         this.koreanSpeckLevel = koreanSpeckLevel;
         this.koreanListenLevel = koreanListenLevel;

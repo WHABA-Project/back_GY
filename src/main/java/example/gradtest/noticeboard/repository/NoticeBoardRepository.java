@@ -4,12 +4,13 @@ import example.gradtest.noticeboard.NoticeBoard;
 import example.gradtest.noticeboard.noticeboardform.EditNoticeBoardForm;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface NoticeBoardRepository {
 
     NoticeBoard save(NoticeBoard noticeBoard);
 
-    NoticeBoard findById(Long id);
+    Optional<NoticeBoard> findById(Long id);   // ✅ Optional 반환으로 수정
 
     List<NoticeBoard> findByUserId(String userId);
 
